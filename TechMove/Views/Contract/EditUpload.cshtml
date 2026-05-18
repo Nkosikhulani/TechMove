@@ -1,0 +1,48 @@
+﻿@model TechMove.Models.Contract
+
+@{
+    ViewData["Title"] = "Attach Contract Document";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0 rounded-3">
+                <div class="card-header bg-dark text-white p-4">
+                    <h5 class="mb-0 text-uppercase tracking-wide fw-bold">Update Framework Documentation</h5>
+                    <small class="text-white-50">Contract Framework Reference ID: #@Model.Id</small>
+                </div>
+                <div class="card-body p-4 bg-white">
+
+                    <div class="mb-3 p-3 bg-light rounded-3 small text-muted">
+                        <strong>Service Level Class:</strong> @Model.ServiceLevel <br />
+                        <strong>Operational Status:</strong> @Model.Status
+                    </div>
+
+                    <form asp-action="EditUpload" method="post" enctype="multipart/form-data" autocomplete="off">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger small border-0 shadow-sm" role="alert"></div>
+
+                        <div class="mb-4">
+                            <label for="pdfFile" class="form-label fw-bold text-secondary small text-uppercase">Select Contract Document (PDF Only)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-file-earmark-arrow-up"></i></span>
+                                <input type="file" id="pdfFile" name="pdfFile" accept=".pdf" class="form-control" required />
+                            </div>
+                            <div class="form-text small text-muted">Uploading a file automatically binds it to this specific framework entry across system matrices.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary px-3">Cancel</a>
+                            <button type="submit" class="btn btn-sm btn-primary px-4 fw-bold">
+                                <i class="bi bi-cloud-arrow-up me-1"></i> Save Document
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

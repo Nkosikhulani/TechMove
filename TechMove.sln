@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37012.4
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TechMove", "TechMove\TechMove.csproj", "{CE78E3E5-86B5-4F03-945C-177C83FF010F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TechMove.Tests", "TechMove.Tests\TechMove.Tests.csproj", "{1C9A39CF-11E0-47FA-BBCB-A6B94DE47CC7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CE78E3E5-86B5-4F03-945C-177C83FF010F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CE78E3E5-86B5-4F03-945C-177C83FF010F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CE78E3E5-86B5-4F03-945C-177C83FF010F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CE78E3E5-86B5-4F03-945C-177C83FF010F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1C9A39CF-11E0-47FA-BBCB-A6B94DE47CC7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C9A39CF-11E0-47FA-BBCB-A6B94DE47CC7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C9A39CF-11E0-47FA-BBCB-A6B94DE47CC7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C9A39CF-11E0-47FA-BBCB-A6B94DE47CC7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D988FAE4-8B37-4EDB-BEE3-21DBDD817547}
+	EndGlobalSection
+EndGlobal

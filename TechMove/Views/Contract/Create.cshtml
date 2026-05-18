@@ -1,0 +1,176 @@
+﻿@{
+    ViewData["Title"] = "Initialize Factory Contract Framework";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-arrow-left me-1"></i> Return to Dashboard Matrix
+                </a>
+            </div>
+
+            @model TechMove.Models.Contract
+
+            <div class="card shadow border-0 rounded-3 overflow-hidden">
+                <div class="card-header bg-dark text-white p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-cpu fs-2 me-3 text-success"></i>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-uppercase tracking-wide">Initialize Contract Factory</h4>
+                            <small class="text-white-50">Provision variants via the Decoupled Pattern Architecture Pipeline</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body bg-white p-4">
+                    <form asp-action="Create" method="post" autocomplete="off" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 small shadow-sm" role="alert"></div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary text-uppercase tracking-wider fs-7">Contract Model Type</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-layers-half"></i></span>
+                                <select name="contractType" id="contractType" class="form-select border-start-0 ps-0" required>
+                                    <option value="">-- Choose Factory Target Archetype --</option>
+                                    <option value="Freight">Freight Logistics Contract</option>
+                                    <option value="Warehouse">Warehouse Storage Contract</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary text-uppercase tracking-wider fs-7">Target Client Account</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-building"></i></span>
+                                <select name="clientId" class="form-select border-start-0 ps-0" required>
+                                    <option value="">-- Select Client Portfolio Matrix --</option>
+                                    @if (ViewBag.Clients != null)
+                                    {
+                                        foreach (var client in (IEnumerable<TechMove.Models.Client>)ViewBag.Clients)
+                                        {
+                                            <option value="@client.Id">@client.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary text-uppercase tracking-wider fs-7">SLA Service Class</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-shield-shaded"></i></span>
+                                <select name="serviceLevel" class="form-select border-start-0 ps-0" required>
+                                    <option value="">-- Select SLA Tier --</option>
+                                    <option value="Standard SLA">Standard SLA Baseline</option>
+                                    <option value="Gold SLA">Gold Premium Support</option>
+                                    <option value="Platinum Mission-Critical">Platinum Mission-Critical Matrix</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded-3 border d-none" id="specialParameterContainer">
+                            <label id="specialParameterLabel" class="form-label fw-bold text-dark text-uppercase tracking-wider fs-7">Special Parameter</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white text-muted border-end-0" id="specialParameterIcon"><i class="bi bi-gear"></i></span>
+                                <input name="specialParameter" id="specialParameter" type="text" class="form-control border-start-0 ps-0" placeholder="Provide system parameter value" />
+                            </div>
+                            <div class="form-text small text-muted" id="specialParameterHelp">Context-aware structural metadata required by factory initializer.</div>
+                        </div>
+
+                        <hr class="text-muted my-4" />
+
+                        <div class="mb-5">
+                            <label for="pdfFile" class="form-label fw-bold text-secondary text-uppercase tracking-wider fs-7">Attach Signed Agreement Matrix (PDF only)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-file-earmark-pdf"></i></span>
+                                <input type="file" id="pdfFile" name="pdfFile" accept=".pdf" class="form-control border-start-0" />
+                            </div>
+                            <div class="form-text small text-muted">Strict server-side validation enforced. Only system-verified .pdf structures accepted.</div>
+                        </div>
+
+                        <div class="border-top pt-4 d-flex justify-content-end gap-3 bg-light-subtle m-n4 p-4 rounded-bottom-3 border-light">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4 fw-bold shadow-xs">
+                                Abort Assembly
+                            </a>
+                            <button type="submit" class="btn btn-success px-5 fw-bold shadow-sm">
+                                <i class="bi bi-cpu me-1"></i> Commit Factory Pipeline
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .fs-7 {
+            font-size: 0.72rem;
+        }
+
+        .tracking-wider {
+            letter-spacing: 0.06em;
+        }
+
+        .tracking-wide {
+            letter-spacing: 0.02em;
+        }
+
+        .m-n4 {
+            margin: 1.5rem -1.5rem -1.5rem -1.5rem !important;
+        }
+
+        .bg-light-subtle {
+            background-color: #f8f9fa !important;
+        }
+
+        .shadow-xs {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const contractTypeSelect = document.getElementById("contractType");
+            const container = document.getElementById("specialParameterContainer");
+            const label = document.getElementById("specialParameterLabel");
+            const input = document.getElementById("specialParameter");
+            const icon = document.getElementById("specialParameterIcon");
+            const help = document.getElementById("specialParameterHelp");
+
+            contractTypeSelect.addEventListener("change", function () {
+                const selection = this.value;
+
+                if (selection === "Freight") {
+                    container.classList.remove("d-none");
+                    label.innerText = "TRANSPORT MODE MATRIX";
+                    input.type = "text";
+                    input.placeholder = "e.g., Road, Rail, Air, Ocean";
+                    input.value = "Road";
+                    icon.innerHTML = '<i class="bi bi-truck"></i>';
+                    help.innerText = "Defines the strict distribution model for routing assignments.";
+                }
+                else if (selection === "Warehouse") {
+                    container.classList.remove("d-none");
+                    label.innerText = "TOTAL STORAGE CAPACITY (CUBIC METERS)";
+                    input.type = "number";
+                    input.placeholder = "e.g., 2500.00";
+                    input.value = "";
+                    icon.innerHTML = '<i class="bi bi-box-seam"></i>';
+                    help.innerText = "Floating-point numeric limitation constraint allocated to local warehouse storage.";
+                }
+                else {
+                    container.classList.add("d-none");
+                    input.value = "";
+                }
+            });
+        });
+    </script>
+}

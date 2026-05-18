@@ -1,0 +1,131 @@
+﻿@model TechMove.Models.ServiceRequestCreateModel
+
+@{
+    ViewData["Title"] = "Provision Regional Service Request";
+    var TargetContractId = ViewBag.ContractId;
+    var RegionCode = ViewBag.ClientRegion ?? "ZAR";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-arrow-left me-1"></i> Return to Dashboard Matrix
+                </a>
+            </div>
+
+            <div class="card shadow border-0 rounded-3 overflow-hidden">
+                <div class="card-header bg-primary text-white p-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-gear-wide-connected fs-2 me-3 text-warning-gradient"></i>
+                        <div>
+                            <h4 class="mb-0 fw-bold text-uppercase tracking-wide">Log Strategy-Based Service</h4>
+                            <small class="text-white-50">Initialize runtime regional price conversions against Contract Framework #@TargetContractId</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body bg-white p-4">
+                    <form asp-controller="ServiceRequest" asp-action="Create" method="post" autocomplete="off" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="ContractId" value="@TargetContractId" />
+
+                        <div asp-validation-summary="All" class="alert alert-danger border-0 small shadow-sm mb-4" role="alert"></div>
+
+                        <div class="alert alert-secondary border-0 rounded-3 mb-4 d-flex align-items-center">
+                            <i class="bi bi-info-circle-fill text-primary fs-4 me-3"></i>
+                            <div>
+                                <strong class="text-dark">Strategy Routing Context:</strong>
+                                The client profile corresponding to this contract framework is locked to the
+                                <span class="badge bg-dark px-2 py-1 mx-1 text-uppercase">@RegionCode</span> zone ecosystem.
+                                Pricing calculations will automatically adapt to this matrix path on submission.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="AmountInUsd" class="form-label fw-bold text-secondary text-uppercase tracking-wider fs-7">Base Cost Specification</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0">
+                                    <i class="bi bi-calculator"></i>
+                                </span>
+                                <input asp-for="AmountInUsd" class="form-control border-start-0 ps-2" placeholder="0.00" />
+                            </div>
+                            <span asp-validation-for="AmountInUsd" class="text-danger small"></span>
+                            <div class="form-text small text-muted">Input the absolute default domestic baseline price value before currency matrix transformation sets occur.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label fw-bold text-secondary text-uppercase tracking-wider fs-7">Service Performance Scope</label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Detail precise tactical service parameters, freight milestones, or logistical tracking specs..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                            <div class="form-text small text-muted">A clear itemized history summary mapped straight to regional ledger tables.</div>
+                        </div>
+
+                        <div class="mb-5">
+                            <label asp-for="UploadedFile" class="form-label fw-bold text-secondary text-uppercase tracking-wider fs-7">
+                                Attach Regional Asset Documentation (PDF only)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                </span>
+                                <input asp-for="UploadedFile" type="file" accept=".pdf" class="form-control border-start-0" />
+                            </div>
+                            <span asp-validation-for="UploadedFile" class="text-danger small"></span>
+                            <div class="form-text small text-muted">Strict validation schema active. Overwrite protection managed dynamically via system UUIDs.</div>
+                        </div>
+
+                        <div class="border-top pt-4 d-flex justify-content-end gap-3 bg-light-subtle m-n4 p-4 rounded-bottom-3 border-light">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4 fw-bold shadow-xs">
+                                Abort Provisioning
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">
+                                <i class="bi bi-lightning-charge me-1"></i> Compute & Commit Log
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .fs-7 {
+            font-size: 0.72rem;
+        }
+
+        .tracking-wider {
+            letter-spacing: 0.06em;
+        }
+
+        .tracking-wide {
+            letter-spacing: 0.02em;
+        }
+
+        .m-n4 {
+            margin: 1.5rem -1.5rem -1.5rem -1.5rem !important;
+        }
+
+        .bg-light-subtle {
+            background-color: #f8f9fa !important;
+        }
+
+        .shadow-xs {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .text-warning-gradient {
+            color: #ffca2c;
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

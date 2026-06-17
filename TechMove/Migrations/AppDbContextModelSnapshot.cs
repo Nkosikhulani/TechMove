@@ -104,6 +104,10 @@ namespace TechMove.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("DocumentPath")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("Document");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

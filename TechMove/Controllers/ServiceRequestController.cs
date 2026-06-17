@@ -1,180 +1,78 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
-using TechMove.Data;
+﻿using Microsoft.AspNetCore.Mvc;
+using System.Text;
+using System.Text.Json;
 using TechMove.Models;
 using TechMove.Services;
-using TechMove.Strategies;
 
 namespace TechMove.Controllers
 {
     public class ServiceRequestController : Controller
     {
-        private readonly AppDbContext _context;
-        private readonly BillingContext _billingContext;
-        private readonly ICurrencyExchangeService _exchangeService;
-        private readonly HttpClient _httpClient;
+        private readonly IServiceRequestService _requestService;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public ServiceRequestController(AppDbContext context, BillingContext billingContext, ICurrencyExchangeService exchangeService, HttpClient httpClient)
+        public ServiceRequestController(
+            IServiceRequestService requestService,
+            IHttpClientFactory httpClientFactory)
         {
-            _context = context;
-            _billingContext = billingContext;
-            _exchangeService = exchangeService;
-            _httpClient = httpClient;
+            _requestService = requestService;
+            _httpClientFactory = httpClientFactory;
         }
 
-        // GET: ServiceRequest/Create
+        // GET: Loads the form when the user clicks the link
         [HttpGet]
         public IActionResult Create(int contractId)
         {
-            var contract = _context.Contracts
-                .Include(c => c.Client)
-                .FirstOrDefault(c => c.Id == contractId);
-
-            if (contract == null)
-            {
-                return NotFound("The associated contract entity could not be located.");
-            }
-
-            SetupViewBagFields(contractId, contract);
-
-            // Initialize the expected domain model view model matching your view declaration
-            var model = new ServiceRequestCreateModel
-            {
-                ContractId = contractId,
-                Description = string.Empty
-            };
-
-            return View(model);
+            var vm = new ServiceRequestCreateModel { ContractId = contractId };
+            return View(vm);
         }
 
-        // Unified POST: processes incoming data and safely manages state return natively
+        // POST: Processes the form data when the user submits
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ServiceRequestCreateModel vm)
         {
-            if (vm == null) return BadRequest("Form transmission view-model data payload is null.");
-
-            var contract = await _context.Contracts
-                .Include(c => c.Client)
-                .FirstOrDefaultAsync(c => c.Id == vm.ContractId);
-
-            if (contract == null) return NotFound("The contract linked to this submission could not be verified.");
-
-            // Core Contract Status Validation Guard
-            if (contract.Status == "Expired" || contract.Status == "On Hold")
-            {
-                ModelState.AddModelError("", "Cannot log service requests against contracts that are currently Expired or On Hold.");
-            }
-
-            // Return the View natively instead of Redirecting to preserve full ModelState dictionary validation keys
-            if (!ModelState.IsValid)
-            {
-                SetupViewBagFields(vm.ContractId, contract);
-                return View(vm);
-            }
+            if (!ModelState.IsValid) return View(vm);
 
             try
             {
-                // Process and stream upload file parameters natively
-                var savedProviderPath = await SaveUploadedPdf(vm.UploadedFile);
+                var contract = await _requestService.GetContractByIdAsync(vm.ContractId);
 
-                // Strategy routing pattern selection rules
-                string clientRegion = contract.Client?.Region?.ToUpper() ?? "ZAR";
-
-                switch (clientRegion)
+                if (contract == null)
                 {
-                    case "US":
-                    case "USD":
-                        decimal dynamicLiveRate;
-                        try
-                        {
-                            dynamicLiveRate = await _exchangeService.GetUsdToZarRateAsync();
-                        }
-                        catch (Exception)
-                        {
-                            dynamicLiveRate = 18.45m; // Fallback rate matrix spec
-                        }
-                        _billingContext.SetStrategy(new UsdCurrencyStrategy(dynamicLiveRate));
-                        break;
-
-                    case "EU":
-                    case "EUR":
-                        _billingContext.SetStrategy(new EurCurrencyStrategy());
-                        break;
-
-                    default:
-                        _billingContext.SetStrategy(new ZarCurrencyStrategy());
-                        break;
+                    ModelState.AddModelError("", "Contract not found.");
+                    return View(vm);
                 }
 
-                // Core Engine Computations
-
-
-                decimal calculatedFinalPrice = _billingContext.ExecuteCalculation(vm.AmountInUsd);
-                string formattedCurrencyCode = _billingContext.GetCurrencyCode();
-
-                var request = new ServiceRequest
-                {
-                    ContractId = vm.ContractId,
-                    Description = $"{vm.Description} ({formattedCurrencyCode} Regional Rate Applied)",
-                    Cost = calculatedFinalPrice,
-                    Status = "Pending Processing",
-
-                    // UPDATED: Save the path to DocumentPath instead of DocumentationAsset
-                    DocumentPath = savedProviderPath
-                };
-
-                _context.ServiceRequests.Add(request);
-                await _context.SaveChangesAsync();
-         
-
+                await _requestService.ProcessAndSaveRequestAsync(vm, contract);
                 return RedirectToAction("Index", "Home");
             }
-            catch (Exception ex)
+            catch (System.Exception ex)
             {
-                // Capture system anomalies safely inside ModelState and pass back out smoothly without wiping variables
-                ModelState.AddModelError("", $"Billing Engine Exception Encountered: {ex.Message}");
-                SetupViewBagFields(vm.ContractId, contract);
+                ModelState.AddModelError("", $"Engine Error: {ex.Message}");
                 return View(vm);
             }
         }
 
-        private void SetupViewBagFields(int contractId, Contract? contract)
+        // PATCH: Updates the contract status via API
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStatus(int id, string status)
         {
-            ViewBag.ContractId = contractId;
-            ViewBag.ClientRegion = contract?.Client?.Region ?? "ZAR";
-        }
+            var payload = new { status = status };
+            var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
-        private async Task<string?> SaveUploadedPdf(IFormFile? uploadedFile)
-        {
-            if (uploadedFile == null || uploadedFile.Length == 0)
-                return null;
+            var client = _httpClientFactory.CreateClient();
+            // This URL points to the backend API container
+            var response = await client.PatchAsync($"http://glms-backend-api/api/contracts/{id}/status", content);
 
-            var fileExtension = Path.GetExtension(uploadedFile.FileName).ToLowerInvariant();
-            if (fileExtension != ".pdf")
-                throw new InvalidOperationException("Strict system processing validation requires PDF formatting assets only.");
-
-            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
-            if (!Directory.Exists(uploadsFolder))
+            if (response.IsSuccessStatusCode)
             {
-                Directory.CreateDirectory(uploadsFolder);
+                return RedirectToAction("Index", "Home");
             }
 
-            var uniqueFileName = $"{Guid.NewGuid()}{fileExtension}";
-            var completeServerPath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var stream = new FileStream(completeServerPath, FileMode.Create))
-            {
-                await uploadedFile.CopyToAsync(stream);
-            }
-
-            return "/uploads/" + uniqueFileName;
+            ModelState.AddModelError("", "Failed to update contract status.");
+            return View("Error");
         }
     }
 }

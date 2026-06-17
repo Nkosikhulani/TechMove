@@ -23,7 +23,7 @@
         </div>
     </div>
 
-    @* ===== Filter Card: Administrative Portfolio Filter Engine ============== *@
+    @* ===== Filter Card ===== *@
     <div class="card shadow-sm mb-4 border-0 bg-light rounded-3">
         <div class="card-header bg-secondary text-white py-3 border-0">
             <h5 class="mb-0 fw-bold"><i class="bi bi-funnel-fill me-1"></i> Administrative Portfolio Filter Engine</h5>
@@ -32,11 +32,11 @@
             <form method="get" asp-controller="Home" asp-action="Index" class="row g-3 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label small fw-bold text-muted text-uppercase">Start Timeline From</label>
-                    <input type="date" name="startDateFrom" value="@Model.StartDateFrom?.ToString("yyyy-MM-dd")" class="form-style-control form-control border-light-subtle shadow-xs" />
+                    <input type="date" name="startDateFrom" value="@Model.StartDateFrom?.ToString("yyyy-MM-dd")" class="form-control border-light-subtle shadow-xs" />
                 </div>
                 <div class="col-md-3">
                     <label class="form-label small fw-bold text-muted text-uppercase">End Timeline To</label>
-                    <input type="date" name="endDateTo" value="@Model.EndDateTo?.ToString("yyyy-MM-dd")" class="form-style-control form-control border-light-subtle shadow-xs" />
+                    <input type="date" name="endDateTo" value="@Model.EndDateTo?.ToString("yyyy-MM-dd")" class="form-control border-light-subtle shadow-xs" />
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-bold text-muted text-uppercase">Contractual Matrix Status</label>
@@ -62,7 +62,6 @@
         <div class="card p-5 text-center bg-light border-0 shadow-sm rounded-3">
             <i class="bi bi-folder-x text-muted fs-1 mb-2"></i>
             <h5 class="text-muted fw-bold">No Client Accounts Match Active Filter Criteria</h5>
-            <p class="small text-muted mb-0">Adjust your administrative date range selections or status parameters and retry.</p>
         </div>
     }
     else
@@ -70,123 +69,70 @@
         @foreach (var client in clientList)
         {
             <div class="card mb-4 border-0 shadow-sm rounded-3 overflow-hidden border-start border-4 border-primary">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3 border-0">
-                    <div>
-                        <h5 class="mb-0 fw-bold text-uppercase tracking-wide">@client.Name</h5>
-                        <small class="text-white-50"><i class="bi bi-envelope-at me-1"></i>Contact: @client.ContactDetails</small>
-                    </div>
-                    <span class="badge bg-warning text-dark px-3 py-2 fw-bold rounded-pill shadow-sm">
-                        <i class="bi bi-globe me-1"></i>Regional Profile: @client.Region.ToUpper()
-                    </span>
+                <div class="card-header bg-primary text-white py-3 border-0">
+                    <h5 class="mb-0 fw-bold text-uppercase">@client.Name</h5>
                 </div>
 
                 <div class="card-body bg-white p-0">
-                    <div class="p-3 bg-light-subtle border-bottom">
-                        <h6 class="fw-bold text-muted mb-0 text-uppercase tracking-wider fs-7">Active Framework Agreements</h6>
-                    </div>
-
-                    @if (client.Contracts == null || !client.Contracts.Any())
-                    {
-                        <div class="p-4 text-center text-muted small italic">
-                            <i class="bi bi-info-circle me-1"></i>No structural active logistics agreements signed for this business client portfolio.
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0 border-0">
-                                <thead class="table-dark text-uppercase fs-7 tracking-wider">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark text-uppercase fs-7">
+                            <tr>
+                                <th>System Ref ID</th>
+                                <th>SLA Class</th>
+                                <th>Status</th>
+                                <th>Timeline</th>
+                                <th class="text-end">Task Integrations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var contract in client.Contracts)
+                            {
+                                <tr>
+                                    <td><strong>#@contract.Id</strong></td>
+                                    <td>@contract.ServiceLevel</td>
+                                    <td>@contract.Status</td>
+                                    <td>@contract.StartDate.ToString("dd MMM yyyy") - @contract.EndDate.ToString("dd MMM yyyy")</td>
+                                    <td class="text-end">
+                                        <a asp-controller="ServiceRequest" asp-action="Create" asp-route-contractId="@contract.Id" class="btn btn-sm btn-outline-primary rounded-pill">Log Service</a>
+                                    </td>
+                                </tr>
+                                @if (contract.ServiceRequests != null)
+                                {
                                     <tr>
-                                        <th class="ps-4">System Ref ID</th>
-                                        <th>SLA Class Framework</th>
-                                        <th>Operational Validity Status</th>
-                                        <th>Operational Timeline</th>
-                                        <th class="text-end pe-4">Task Integrations</th>
+                                        <td colspan="5" class="bg-light px-5">
+                                            <table class="table table-sm mb-0">
+                                                <thead class="text-secondary fs-8 text-uppercase">
+                                                    <tr><th>Service ID</th><th>Description</th><th>Cost</th><th>Actions</th></tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var req in contract.ServiceRequests)
+                                                    {
+                                                        <tr>
+                                                            <td>SR-@req.Id</td>
+                                                            <td>@req.Description</td>
+                                                            <td>R @req.Cost.ToString("N2")</td>
+                                                            <td class="text-end">
+                                                                <form asp-controller="ServiceRequest" asp-action="UpdateStatus" method="post" class="d-inline">
+                                                                    <input type="hidden" name="id" value="@req.Id" />
+                                                                    <input type="hidden" name="status" value="Approved" />
+                                                                    <button class="btn btn-xs btn-success"><i class="bi bi-check-lg"></i></button>
+                                                                </form>
+                                                                <form asp-controller="ServiceRequest" asp-action="UpdateStatus" method="post" class="d-inline">
+                                                                    <input type="hidden" name="id" value="@req.Id" />
+                                                                    <input type="hidden" name="status" value="Declined" />
+                                                                    <button class="btn btn-xs btn-danger"><i class="bi bi-x-lg"></i></button>
+                                                                </form>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var contract in client.Contracts)
-                                    {
-                                        var requestsList = contract.ServiceRequests as System.Collections.IEnumerable;
-                                        <tr class="bg-white">
-                                            <td class="ps-4"><strong class="text-primary">#@contract.Id</strong></td>
-                                            <td>
-                                                <span class="badge bg-light text-dark border fw-medium px-2 py-1">
-                                                    <i class="bi bi-shield-check me-1"></i>@contract.ServiceLevel
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="badge @(contract.Status == "Active" ? "bg-success-subtle text-success border border-success" : "bg-secondary-subtle text-secondary border") px-3 py-1 fw-semibold">
-                                                    @contract.Status
-                                                </span>
-                                            </td>
-                                            <td class="small text-muted">
-                                                <div><strong>Start:</strong> @contract.StartDate.ToString("dd MMM yyyy")</div>
-                                                <div><strong>End:</strong> @contract.EndDate.ToString("dd MMM yyyy")</div>
-                                            </td>
-                                            <td class="text-end pe-4">
-                                                <a asp-controller="ServiceRequest" asp-action="Create" asp-route-contractId="@contract.Id" class="btn btn-sm btn-outline-primary fw-semibold px-3 rounded-pill shadow-sm">
-                                                    <i class="bi bi-plus-circle me-1"></i>Log Regional Service
-                                                </a>
-                                            </td>
-                                        </tr>
-
-                                        if (requestsList != null && requestsList.Cast<dynamic>().Any())
-                                        {
-                                            <tr class="table-light-subtle">
-                                                <td colspan="5" class="p-0 border-0">
-                                                    <div class="px-5 py-3 bg-light border-top border-bottom">
-                                                        <h6 class="fw-bold text-secondary mb-2 small text-uppercase tracking-wider fs-7">
-                                                            <i class="bi bi-layers-half me-1"></i>Logged Service Requests (Strategy Math Applied):
-                                                        </h6>
-                                                        <div class="card border-0 shadow-inner rounded-3 overflow-hidden">
-                                                            <table class="table table-sm table-borderless mb-0 align-middle">
-                                                                <thead class="bg-secondary-subtle border-bottom fs-7 text-secondary">
-                                                                    <tr>
-                                                                        <th class="ps-3">Service ID</th>
-                                                                        <th>Task / Integration Manifest</th>
-                                                                        <th class="text-center">Documentation Asset</th>
-                                                                        <th class="text-end pe-3">Calculated Cost (ZAR)</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    @foreach (dynamic request in requestsList)
-                                                                    {
-                                                                        <tr class="border-bottom border-light-subtle bg-white">
-                                                                            <td class="ps-3 text-muted small">SR-@request.Id</td>
-                                                                            <td class="fw-medium text-dark">@request.Description</td>
-                                                                            <td class="text-center">
-                                                                                @if (!string.IsNullOrEmpty(request.DocumentPath))
-                                                                                {
-                                                                                    <a asp-controller="Home" asp-action="DownloadDocument" asp-route-requestId="@request.Id" class="btn btn-xs btn-outline-danger fw-bold rounded px-2 py-0.5 d-inline-flex align-items-center gap-1 shadow-xs shadow-xs-hover">
-                                                                                        <i class="bi bi-file-earmark-pdf-fill text-danger fs-6"></i>
-                                                                                        <span>Download SLA File</span>
-                                                                                    </a>
-                                                                                }
-                                                                                else
-                                                                                {
-                                                                                    <span class="text-muted small italic">
-                                                                                        <i class="bi bi-file-earmark-break me-1"></i>No Document Attached
-                                                                                    </span>
-                                                                                }
-                                                                            </td>
-                                                                            <td class="fw-bold text-success text-end pe-3">
-                                                                                R @request.Cost.ToString("N2")
-                                                                            </td>
-                                                                        </tr>
-                                                                    }
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        }
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         }
@@ -196,51 +142,16 @@
 @section Styles {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        .fs-7 {
-            font-size: 0.72rem;
-        }
-
-        .fs-8 {
-            font-size: 0.65rem;
-        }
-
-        .tracking-wider {
-            letter-spacing: 0.06em;
-        }
-
-        .tracking-wide {
-            letter-spacing: 0.02em;
-        }
-
-        .text-gradient {
-            background: linear-gradient(45deg, #ffffff, #a3b8ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .bg-light-subtle {
-            background-color: #f8f9fa !important;
-        }
-
-        .bg-secondary-subtle {
-            background-color: #f1f3f5 !important;
-        }
-
-        .table-light-subtle {
-            background-color: #fcfdfe;
-        }
-
-        .shadow-inner {
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
-        }
-
-        .btn-xs {
-            font-size: 0.75rem;
-            padding: 2px 6px;
-        }
-
-        .shadow-xs {
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
+        .fs-7 { font-size: 0.72rem; }
+        .fs-8 { font-size: 0.65rem; }
+        .tracking-wider { letter-spacing: 0.06em; }
+        .tracking-wide { letter-spacing: 0.02em; }
+        .text-gradient { background: linear-gradient(45deg, #ffffff, #a3b8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .bg-light-subtle { background-color: #f8f9fa !important; }
+        .bg-secondary-subtle { background-color: #f1f3f5 !important; }
+        .table-light-subtle { background-color: #fcfdfe; }
+        .shadow-inner { box-shadow: inset 0 2px 4px rgba(0,0,0,0.03); }
+        .btn-xs { font-size: 0.75rem; padding: 2px 6px; }
+        .shadow-xs { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     </style>
 }

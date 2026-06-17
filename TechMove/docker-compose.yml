@@ -1,0 +1,37 @@
+﻿version: '3.8'
+
+services:
+  # The Database
+  sql-server-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrongPassword123
+    ports:
+      - "1433:1433"
+
+  # The Backend API
+  glms-backend-api:
+    build:
+      context: .
+      dockerfile: TechMove.Api/Dockerfile
+    depends_on:
+      - sql-server-db
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sql-server-db;Database=TechMoveDb;User Id=sa;Password=YourStrongPassword123;TrustServerCertificate=True;
+
+  # The MVC Frontend
+  glms-frontend-web:
+    build:
+      context: .
+      dockerfile: TechMove.Mvc/Dockerfile
+    depends_on:
+      - glms-backend-api
+    ports:
+      - "8080:80"
+    environment:
+      - ApiBaseUrl=http://glms-backend-api
+
+networks:
+  default:
+    name: techmove-network
